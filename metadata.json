@@ -1,0 +1,6 @@
+{
+  "name": "BEC HostelCare",
+  "description": "Digital Hostel Complaint Management System for B.V.V. Sangha's Basaveshwar Engineering College, Bagalkote.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

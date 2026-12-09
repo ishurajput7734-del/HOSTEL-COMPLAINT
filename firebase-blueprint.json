@@ -1,0 +1,325 @@
+{
+  "entities": {
+    "Hostel": {
+      "title": "Hostel",
+      "description": "Official college hostel block with public facilities and approved warden contact metadata.",
+      "type": "object",
+      "properties": {
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "shortCode": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "type": { "type": "string", "enum": ["Senior Boys Hostel", "First-Year Boys Hostel", "Girls Hostel", "PG & Research Boys Hostel"] },
+        "establishedYear": { "type": "number" },
+        "capacityStudents": { "type": "number" },
+        "capacityRooms": { "type": "number" },
+        "facilities": { "type": "array", "description": "Bounded list of verified hostel facilities (max 20)." },
+        "wardenName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "wardenDesignation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "wardenPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "officePhone": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "officeEmail": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "officeTimings": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "isIllustration": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["hostelId", "name", "shortCode", "type", "facilities", "wardenName", "wardenDesignation", "wardenPhone", "imageUrl", "active", "updatedAt", "updatedBy"]
+    },
+    "HostelContact": {
+      "title": "HostelContact",
+      "description": "Approved institutional hostel authority contacts with explicit public visibility setting.",
+      "type": "object",
+      "properties": {
+        "contactId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactNumber": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "isPublic": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactId", "name", "designation", "contactNumber", "hostelId", "isPublic", "displayOrder", "updatedAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Authenticated student or warden profile with strict PII isolation and role immutability.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "usn": { "type": "string", "minLength": 0, "maxLength": 16, "pattern": "^(|[0-9A-Z]{6,16})$" },
+        "mobile": { "type": "string", "minLength": 10, "maxLength": 16 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "warden", "chief_warden"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "assignedHostelIds": { "type": "array", "description": "Hostel IDs managed by warden (empty for students)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "usn", "mobile", "email", "role", "accountStatus", "verificationStatus", "hostelId", "roomNumber", "assignedHostelIds", "createdAt", "updatedAt"]
+    },
+    "UsnRegistry": {
+      "title": "UsnRegistry",
+      "description": "Unique institutional USN ownership lock preventing duplicate USN claims.",
+      "type": "object",
+      "properties": {
+        "usn": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9A-Z]{6,16}$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["usn", "uid", "hostelId", "createdAt"]
+    },
+    "ApprovedResident": {
+      "title": "ApprovedResident",
+      "description": "Warden-managed roster of approved hostel residents for automatic verification.",
+      "type": "object",
+      "properties": {
+        "usn": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9A-Z]{6,16}$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "emailLower": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["usn", "fullName", "emailLower", "hostelId", "roomNumber", "active", "addedBy", "createdAt", "updatedAt"]
+    },
+    "WardenAllowlist": {
+      "title": "WardenAllowlist",
+      "description": "Server-verified institutional allowlist granting warden permissions per hostel block.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["warden", "chief_warden"] },
+        "assignedHostelIds": { "type": "array" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["email", "fullName", "designation", "role", "assignedHostelIds", "active", "updatedAt", "updatedBy"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Private hostel student complaint record accessible only to the submitting student and assigned hostel wardens.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceNumber": { "type": "string", "minLength": 14, "maxLength": 24, "pattern": "^BEC-HC-[0-9]{4}-[A-Z0-9]{6,10}$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "studentUsn": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9A-Z]{6,16}$" },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "subcategory": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "priority": { "type": "string", "enum": ["Normal", "Important", "Urgent"] },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Closed", "Reopened"] },
+        "assignedStaffId": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "assignedStaffName": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "studentVisibleRemarks": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "resolutionDetails": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "reopenReason": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "attachmentCount": { "type": "number" },
+        "resolutionAttachmentCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "referenceNumber", "studentUid", "studentName", "studentUsn", "hostelId", "roomNumber", "category", "subcategory", "subject", "description", "priority", "status", "assignedStaffId", "assignedStaffName", "studentVisibleRemarks", "resolutionDetails", "reopenReason", "attachmentCount", "resolutionAttachmentCount", "createdAt", "updatedAt"]
+    },
+    "ComplaintRef": {
+      "title": "ComplaintRef",
+      "description": "Database uniqueness guard for server-generated complaint reference numbers.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "minLength": 14, "maxLength": 24, "pattern": "^BEC-HC-[0-9]{4}-[A-Z0-9]{6,10}$" },
+        "complaintId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "complaintId", "studentUid", "hostelId", "createdAt"]
+    },
+    "PrivateAttachment": {
+      "title": "PrivateAttachment",
+      "description": "Metadata-stripped private image bytes stored inside complaint subcollection.",
+      "type": "object",
+      "properties": {
+        "attachmentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["evidence", "resolution"] },
+        "mimeType": { "type": "string", "enum": ["image/webp", "image/jpeg", "image/png"] },
+        "fileSize": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "content": { "type": "string", "format": "byte" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["attachmentId", "complaintId", "hostelId", "studentUid", "uploadedByUid", "kind", "mimeType", "fileSize", "width", "height", "content", "createdAt"]
+    },
+    "ComplaintStatusHistory": {
+      "title": "ComplaintStatusHistory",
+      "description": "Immutable status transition timeline visible to the submitting student and authorized wardens.",
+      "type": "object",
+      "properties": {
+        "historyId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "previousStatus": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "newStatus": { "type": "string", "enum": ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Closed", "Reopened"] },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "updatedByRole": { "type": "string", "enum": ["student", "warden", "chief_warden"] },
+        "studentRemarks": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["historyId", "complaintId", "hostelId", "studentUid", "previousStatus", "newStatus", "updatedByUid", "updatedByName", "updatedByRole", "studentRemarks", "createdAt"]
+    },
+    "ComplaintInternalNote": {
+      "title": "ComplaintInternalNote",
+      "description": "Warden-only internal administrative notes, strictly isolated from students.",
+      "type": "object",
+      "properties": {
+        "noteId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noteId", "complaintId", "hostelId", "authorUid", "authorName", "note", "createdAt"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Hostel worker and maintenance personnel records managed by wardens (no login access).",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "designation": { "type": "string", "enum": ["Electrician", "Plumber", "Housekeeping", "Mess Supervisor", "Security Staff", "Maintenance Worker", "Hostel Caretaker", "Other Hostel Staff"] },
+        "contactNumber": { "type": "string", "minLength": 10, "maxLength": 16 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "workCategory": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "active": { "type": "boolean" },
+        "replacedByStaffId": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["staffId", "employeeCode", "fullName", "designation", "contactNumber", "hostelId", "workCategory", "active", "replacedByStaffId", "createdAt", "updatedAt", "updatedByUid"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Private in-app notifications scoped to a student recipient or hostel warden group.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientType": { "type": "string", "enum": ["student", "warden"] },
+        "recipientUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "complaintId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "referenceNumber": { "type": "string", "minLength": 14, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientType", "recipientUid", "hostelId", "complaintId", "referenceNumber", "title", "message", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["student", "warden", "chief_warden"] },
+        "hostelId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetPath": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["auditId", "actorUid", "actorRole", "hostelId", "action", "targetPath", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/hostels/{hostelId}": {
+      "schema": { "$ref": "#/entities/Hostel" },
+      "description": "Official hostel block information and public warden contacts."
+    },
+    "/hostel_contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/HostelContact" },
+      "description": "Verified institutional hostel authority contact list."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user profiles with PII isolation."
+    },
+    "/usn_registry/{usn}": {
+      "schema": { "$ref": "#/entities/UsnRegistry" },
+      "description": "USN uniqueness reservation map."
+    },
+    "/approved_residents/{usn}": {
+      "schema": { "$ref": "#/entities/ApprovedResident" },
+      "description": "Warden-approved resident roster for automatic student verification."
+    },
+    "/warden_allowlist/{email}": {
+      "schema": { "$ref": "#/entities/WardenAllowlist" },
+      "description": "Chief-warden managed allowlist of authorized hostel wardens."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Private student hostel complaints."
+    },
+    "/complaint_refs/{referenceNumber}": {
+      "schema": { "$ref": "#/entities/ComplaintRef" },
+      "description": "Unique complaint reference number registry."
+    },
+    "/complaints/{complaintId}/private_attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/PrivateAttachment" },
+      "description": "Private metadata-stripped evidence and resolution image bytes."
+    },
+    "/complaints/{complaintId}/status_history/{historyId}": {
+      "schema": { "$ref": "#/entities/ComplaintStatusHistory" },
+      "description": "Complaint status timeline records."
+    },
+    "/complaints/{complaintId}/internal_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/ComplaintInternalNote" },
+      "description": "Warden-only internal administrative notes."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/Staff" },
+      "description": "Hostel worker and maintenance staff records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Private student and warden notifications."
+    },
+    "/audit_logs/{auditId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    }
+  }
+}
